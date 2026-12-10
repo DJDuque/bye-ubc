@@ -8,6 +8,12 @@ changes will be documented in this file.
 
 ## [Unreleased] - ReleaseDate
 
+### Fixed
+
+- Fixed the `heading` supplement to display `Chapter` only when the heading is a
+  chapter (i.e. level 1). It now correctly displays `Section` for higher level
+  headings.
+
 ## [0.2.4] - 2026-11-21
 
 ### Fixed
