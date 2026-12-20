@@ -236,7 +236,7 @@
   // want to do (and I don't know if it would work pulling from @preview
   // anyway).
   if bibliography == none or bibliography == [] {
-    heading("Bibliography")
+    heading("Bibliography", numbering: none)
   }
   bibliography
 
