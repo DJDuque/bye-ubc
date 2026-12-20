@@ -128,7 +128,12 @@
   body,
 ) = {
   set document(title: title, author: author)
-  set page(width: 8.5in, height: 11in, number-align: right)
+  set page(
+    width: 8.5in,
+    height: 11in,
+    margin: (left: 1.25in, rest: 1in),
+    number-align: right,
+  )
   set text(font: "Libertinus Serif", size: 12pt)
   show heading.where(level: 1): set heading(supplement: [Chapter])
   show heading.where(level: 1): it => { pagebreak(weak: true); it }
@@ -154,7 +159,7 @@
     year: year,
   )
 
-  set page(margin: (left: 1.25in, rest:1in), numbering: "i")
+  set page(numbering: "i")
   set par(justify: true)
 
   committee-page(
