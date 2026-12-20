@@ -117,6 +117,7 @@
   lay-summary: lorem(150),
   preface: lorem(300),
   list-of-symbols: none,
+  other-lists: none,
   glossary: none,
   acknowledgments: none,
   dedication: none,
@@ -208,6 +209,8 @@
     heading("List of Symbols")
     list-of-symbols
   }
+
+  other-lists
 
   if glossary != none and glossary != [] {
     heading("Glossary")

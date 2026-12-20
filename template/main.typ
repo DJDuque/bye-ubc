@@ -69,6 +69,12 @@
   // - Use e.g. the `glossarium` or similar packages to handle these for you and
   //   include the generating functions here.
   list-of-symbols: none,
+  // Start each additional list with a level-one heading, e.g.
+  // other-lists: [
+  //   = List of Abbreviations
+  //   / UBC: University of British Columbia
+  // ],
+  other-lists: none,
   glossary: none,
   acknowledgments: include "./preliminary_pages/acknowledgments.typ",
   dedication: none,
