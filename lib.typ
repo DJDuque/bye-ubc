@@ -116,6 +116,7 @@
   abstract: lorem(350),
   lay-summary: lorem(150),
   preface: lorem(300),
+  list-of-files: none,
   list-of-symbols: none,
   glossary: none,
   acknowledgments: none,
@@ -201,6 +202,18 @@
         title: "List of Figures",
         target: figure.where(kind: image),
       )
+    }
+  }
+
+  if list-of-files != none and list-of-files != [] {
+    heading("List of Submitted Files")
+    list-of-files
+  }
+
+  context {
+    let illustrations = figure.where(kind: "illustration")
+    if query(illustrations).len() > 0 {
+      outline(title: "List of Illustrations", target: illustrations)
     }
   }
 

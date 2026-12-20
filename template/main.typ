@@ -68,6 +68,10 @@
   // - Write them by hand either here in a content block or in a separate file.
   // - Use e.g. the `glossarium` or similar packages to handle these for you and
   //   include the generating functions here.
+  // List any files submitted separately from the PDF, including multimedia.
+  list-of-files: none,
+  // For a separate List of Illustrations, use kind: "illustration" and
+  // supplement: [Illustration] on those figures.
   list-of-symbols: none,
   glossary: none,
   acknowledgments: include "./preliminary_pages/acknowledgments.typ",
