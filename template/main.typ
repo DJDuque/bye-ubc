@@ -35,11 +35,10 @@
   // The month and year in which your thesis is accepted.
   month: "October",
   year: "2026",
-  // Include all committee members. For supervisory committee members who were
-  // not part of the examining committee, include them below under
-  // `additional-committee`.
-  // Adding the external examiner is optional. Ask them whether or not they wish
-  // to be listed in the committee page.
+  // List the supervisor and any co-supervisors first, then the other examining
+  // committee members. For a final doctoral dissertation, include both
+  // University Examiners and omit the exam chair. Ask the External Examiner
+  // whether they wish to be listed.
   examining-committee: (
     (
       name: "John Doe",
@@ -55,7 +54,22 @@
       institution: "UBC",
       role: "Academic Co-supervisor",
     ),
+    (
+      name: "Alex Smith",
+      title: "Associate Professor",
+      department: "Department of Physics and Astronomy",
+      institution: "UBC",
+      role: "University Examiner",
+    ),
+    (
+      name: "Sam Lee",
+      title: "Professor",
+      department: "Department of Mathematics",
+      institution: "UBC",
+      role: "University Examiner",
+    ),
   ),
+  // List supervisory committee members who did not examine the thesis here.
   additional-committee: (),
   // Feel free to do these in whatever way works better for you. You can even
   // write these sections directly in [...] content blocks here instead (like
