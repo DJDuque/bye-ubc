@@ -62,8 +62,15 @@
 
   #text(title, weight: "bold")
 
-  submitted by #text(author, weight: "bold") in partial fulfilment of the
-  requirements for the degree of #degree in #program.
+  #grid(
+    columns: (auto, 1fr),
+    gutter: 0.8em,
+    [submitted by], [
+      #text(author, weight: "bold") in partial fulfilment of the requirements for
+    ],
+    [the degree of], degree,
+    [in], program,
+  )
 
   #v(1em)
   #text("Examining Committee:", weight: "bold")
