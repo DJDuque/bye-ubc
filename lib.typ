@@ -224,6 +224,21 @@
     dedication
   }
 
+  // A single-line chapter title puts the first paragraph about a third
+  // of the way down the page.
+  let body = {
+    show heading.where(level: 1, numbering: "1."): it => {
+      pagebreak(weak: true)
+      set par(justify: false, leading: 20pt)
+      block(inset: (top: 78pt), below: 48pt, stack(
+        spacing: 40pt,
+        text(20.66pt)[#it.supplement #counter(heading).display("1")],
+        text(24.79pt, it.body),
+      ))
+    }
+    body
+  }
+
   set page(numbering: "1")
   context counter(page).update(1)
 

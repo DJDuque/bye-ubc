@@ -85,18 +85,6 @@
   ],
 )
 
-// Edit or remove this rule to change the chapter headings.
-#show heading.where(level: 1, numbering: "1."): it => {
-  pagebreak(weak: true)
-  set par(justify: false, leading: 10pt)
-  block(below: 20pt)[
-    #text(12pt, tracking: 0.06em)[
-      #smallcaps(it.supplement) #counter(heading).display("1")
-    ] \
-    #text(22pt, it.body)
-  ]
-}
-
 = Introduction
 This is the actual body of your thesis. You can write it here, but it is
 recommended to write each chapter in a separate file and include them using the
