@@ -178,6 +178,7 @@
       first-line-indent: (amount: 1.5em, all: true),
     )
     show heading: set par(leading: single)
+    show heading: set block(above: 2.5em, below: double.to-absolute())
     show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
     content
   }
