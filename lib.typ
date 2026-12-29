@@ -166,10 +166,12 @@
     additional-committee: additional-committee,
   )
 
+  // The distance between baselines is the cap height plus the leading.
+  let double-leading() = 2 * par.leading + measure([H]).height
+
   let prose(content) = context {
-    // The distance between baselines is the cap height plus the leading.
     let single = par.leading
-    let double = 2 * single + measure([H]).height
+    let double = double-leading()
     set par(
       leading: double,
       spacing: double,
@@ -252,7 +254,11 @@
   if bibliography == none or bibliography == [] {
     heading("Bibliography")
   }
-  bibliography
+  // Leave one blank line between single-spaced entries.
+  context {
+    set par(spacing: double-leading())
+    bibliography
+  }
 
   if appendices != none and appendices != [] {
     heading("Appendices", numbering: none)
