@@ -228,7 +228,19 @@
   context counter(page).update(1)
 
   set heading(numbering: "1.")
-  body
+  context {
+    // The distance between baselines is the cap height plus the leading.
+    let single = par.leading
+    let double = 2 * single + measure([H]).height
+    set par(
+      leading: double,
+      spacing: double,
+      first-line-indent: (amount: 1.5em, all: true),
+    )
+    show heading: set par(leading: single)
+    show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
+    body
+  }
 
   // The bibliography is not optional, but using the same pattern as the other
   // non-optional sections (default to random refs to make users aware) would
