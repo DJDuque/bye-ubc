@@ -166,14 +166,28 @@
     additional-committee: additional-committee,
   )
 
+  let prose(content) = context {
+    // The distance between baselines is the cap height plus the leading.
+    let single = par.leading
+    let double = 2 * single + measure([H]).height
+    set par(
+      leading: double,
+      spacing: double,
+      first-line-indent: (amount: 1.5em, all: true),
+    )
+    show heading: set par(leading: single)
+    show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
+    content
+  }
+
   heading("Abstract")
-  abstract
+  prose(abstract)
 
   heading("Lay Summary")
-  lay-summary
+  prose(lay-summary)
 
   heading("Preface")
-  preface
+  prose(preface)
 
   show outline: set heading(outlined: true)
   // Relative length indentation is needed because of the "Supplement" used for
@@ -216,7 +230,7 @@
 
   if acknowledgments != none and acknowledgments != [] {
     heading("Acknowledgments")
-    acknowledgments
+    prose(acknowledgments)
   }
 
   if dedication != none and dedication != [] {
@@ -228,19 +242,7 @@
   context counter(page).update(1)
 
   set heading(numbering: "1.")
-  context {
-    // The distance between baselines is the cap height plus the leading.
-    let single = par.leading
-    let double = 2 * single + measure([H]).height
-    set par(
-      leading: double,
-      spacing: double,
-      first-line-indent: (amount: 1.5em, all: true),
-    )
-    show heading: set par(leading: single)
-    show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
-    body
-  }
+  prose(body)
 
   // The bibliography is not optional, but using the same pattern as the other
   // non-optional sections (default to random refs to make users aware) would
@@ -278,6 +280,6 @@
       s.update(true)
     }
 
-    appendices
+    prose(appendices)
   }
 }
