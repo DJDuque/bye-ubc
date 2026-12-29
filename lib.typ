@@ -131,7 +131,23 @@
   set page(width: 8.5in, height: 11in, number-align: right)
   set text(font: "Libertinus Serif", size: 12pt)
   show heading.where(level: 1): set heading(supplement: [Chapter])
-  show heading.where(level: 1): it => { pagebreak(weak: true); it }
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    if it.numbering not in (none, "1.") {
+      it
+    } else {
+      set par(justify: false, leading: 20pt)
+      let title = text(24.79pt, it.body)
+      if it.numbering != none {
+        title = stack(
+          spacing: 40pt,
+          text(20.66pt)[#it.supplement #counter(heading).display("1")],
+          title,
+        )
+      }
+      block(inset: (top: 78pt), below: 48pt, title)
+    }
+  }
   // See https://stackoverflow.com/a/79734315/17729094
   show ref: it => {
     let el = it.element
@@ -224,27 +240,13 @@
     dedication
   }
 
-  // A single-line chapter title puts the first paragraph about a third
-  // of the way down the page.
-  let body = {
-    show heading.where(level: 1, numbering: "1."): it => {
-      pagebreak(weak: true)
-      set par(justify: false, leading: 20pt)
-      block(inset: (top: 78pt), below: 48pt, stack(
-        spacing: 40pt,
-        text(20.66pt)[#it.supplement #counter(heading).display("1")],
-        text(24.79pt, it.body),
-      ))
-    }
-    body
-  }
-
   set page(numbering: "1")
   context counter(page).update(1)
 
   set heading(numbering: "1.")
   body
 
+  set heading(numbering: none)
   // The bibliography is not optional, but using the same pattern as the other
   // non-optional sections (default to random refs to make users aware) would
   // require me to add an empty `refs.bib` file to the template, which I don't
