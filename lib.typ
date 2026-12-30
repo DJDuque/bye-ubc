@@ -170,15 +170,17 @@
     }
   }
 
+  let appendix-label(it) = {
+    let n = counter(heading).at(it.location()).at(1)
+    it.supplement + numbering(" A", n)
+  }
   // See https://stackoverflow.com/a/79734315/17729094
   show ref: it => {
     let el = it.element
     if el == none or el.func() != heading or el.level != 2 or el.supplement != [Appendix] {
       return it
     }
-    let lvl = counter(heading).at(el.location()).at(1)
-    let body = el.supplement + numbering(" A", lvl)
-    link(el.location(), body)
+    link(el.location(), appendix-label(el))
   }
 
   title-page(
@@ -294,29 +296,20 @@
   spaced-entries(bibliography)
 
   if appendices != none and appendices != [] {
+    // Group the appendices in the outline without a second title on the page.
+    show heading.where(level: 1): _ => pagebreak(weak: true)
     heading("Appendices", numbering: none)
-    // Given that the appendices heading has no numbering, the following
-    // appendices will inherit the subsection counter from the previous section.
     counter(heading).update(0)
 
     set heading(
-      // Allow users to write each appendix as a level 1 heading, but then treat
-      // them magically as level 2 under the "Appendices" (level 1) heading.
       offset: 1,
-      // See https://stackoverflow.com/a/79734315/17729094
       numbering: (_, ..rest) => "Appendix " + numbering("A:", ..rest),
       supplement: [Appendix],
     )
-    // Each appendix should start on a new page, but the first one should not
-    // start with a pagebreak i.e. it should be right after the "Appendices"
-    // heading.
-    let s = state("after-first", false)
     show heading.where(level: 2): it => {
-      if s.get() {
-        pagebreak(weak: true)
-      }
-      it
-      s.update(true)
+      pagebreak(weak: true)
+      let label = if it.numbering != none { appendix-label(it) }
+      chapter-title(it.body, label: label)
     }
 
     prose(appendices)
