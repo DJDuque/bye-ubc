@@ -51,6 +51,12 @@
 // Typst adds the cap height to the leading. Use 2em between baselines.
 #let double-leading() = 2em - measure([H]).height
 
+// Leave one blank line between single-spaced entries.
+#let spaced-entries(body) = context {
+  set par(spacing: 2 * par.leading + measure([H]).height)
+  body
+}
+
 #let committee-page(
   title: none,
   author: none,
@@ -260,7 +266,7 @@
   if bibliography == none or bibliography == [] {
     heading("Bibliography")
   }
-  bibliography
+  spaced-entries(bibliography)
 
   if appendices != none and appendices != [] {
     heading("Appendices", numbering: none)
