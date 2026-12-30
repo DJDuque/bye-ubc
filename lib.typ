@@ -171,14 +171,24 @@
     additional-committee: additional-committee,
   )
 
+  let prose(content) = context {
+    let single = par.leading
+    set par(
+      spacing: single,
+      first-line-indent: (amount: 1.5em, all: true),
+    )
+    show figure: set par(first-line-indent: 0pt)
+    content
+  }
+
   heading("Abstract")
-  abstract
+  prose(abstract)
 
   heading("Lay Summary")
-  lay-summary
+  prose(lay-summary)
 
   heading("Preface")
-  preface
+  prose(preface)
 
   show outline: set heading(outlined: true)
   // Relative length indentation is needed because of the "Supplement" used for
@@ -221,7 +231,7 @@
 
   if acknowledgments != none and acknowledgments != [] {
     heading("Acknowledgments")
-    acknowledgments
+    prose(acknowledgments)
   }
 
   if dedication != none and dedication != [] {
@@ -233,7 +243,7 @@
   context counter(page).update(1)
 
   set heading(numbering: "1.")
-  body
+  prose(body)
 
   set heading(numbering: none)
   // The bibliography is not optional, but using the same pattern as the other
@@ -272,6 +282,6 @@
       s.update(true)
     }
 
-    appendices
+    prose(appendices)
   }
 }
