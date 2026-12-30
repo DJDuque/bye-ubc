@@ -48,6 +48,15 @@
   )
 ]
 
+// Typst adds the cap height to the leading. Use 2em between baselines.
+#let double-leading() = 2em - measure([H]).height
+
+// Leave one blank line between single-spaced entries.
+#let spaced-entries(body) = context {
+  set par(spacing: 2 * par.leading + measure([H]).height)
+  body
+}
+
 #let committee-page(
   title: none,
   author: none,
@@ -55,7 +64,11 @@
   program: none,
   examining-committee: (),
   additional-committee: (),
-) = [
+) = context [
+  #let single = par.leading
+  #let double = double-leading()
+  #set par(leading: double, spacing: double)
+
   The following individuals certify that they have read, and recommend to the
   Faculty of Graduate and Postdoctoral Studies for acceptance, the dissertation
   entitled:
@@ -65,26 +78,26 @@
   submitted by #text(author, weight: "bold") in partial fulfilment of the
   requirements for the degree of #degree in #program.
 
+  #set par(leading: single)
+  #let members(committee) = {
+    let entries = committee.map(member => [
+      #text(member.name, weight: "bold"), #member.title, #member.department,
+      #member.institution \
+      #member.role
+    ])
+    block(spaced-entries(entries.join(parbreak())))
+  }
+
   #v(1em)
   #text("Examining Committee:", weight: "bold")
 
-  #examining-committee.map(member => [
-    #text(member.name, weight: "bold"), #member.title, #member.department,
-    #member.institution \
-    #member.role
-    #v(0.1em)
-  ]).join()
+  #members(examining-committee)
 
   #if additional-committee.len() > 0 [
     #v(1em)
     #text("Additional Supervisory Committee Members:", weight: "bold")
 
-    #additional-committee.map(member => [
-      #text(member.name, weight: "bold"), #member.title, #member.department,
-      #member.institution \
-      #member.role
-      #v(0.1em)
-    ]).join()
+    #members(additional-committee)
   ]
 ]
 
@@ -165,9 +178,6 @@
     examining-committee: examining-committee,
     additional-committee: additional-committee,
   )
-
-  // The distance between baselines is the cap height plus the leading.
-  let double-leading() = 2 * par.leading + measure([H]).height
 
   let prose(content) = context {
     let single = par.leading
@@ -255,11 +265,7 @@
   if bibliography == none or bibliography == [] {
     heading("Bibliography")
   }
-  // Leave one blank line between single-spaced entries.
-  context {
-    set par(spacing: double-leading())
-    bibliography
-  }
+  spaced-entries(bibliography)
 
   if appendices != none and appendices != [] {
     heading("Appendices", numbering: none)
