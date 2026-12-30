@@ -148,8 +148,28 @@
     number-align: right,
   )
   set text(font: "Libertinus Serif", size: 12pt)
+
+  let chapter-title(body, label: none) = {
+    set par(justify: false, leading: 20pt)
+    let title = text(24.79pt, body)
+    if label != none {
+      title = stack(spacing: 40pt, text(20.66pt, label), title)
+    }
+    block(inset: (top: 78pt), below: 48pt, title)
+  }
+
   show heading.where(level: 1): set heading(supplement: [Chapter])
-  show heading.where(level: 1): it => { pagebreak(weak: true); it }
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    if it.numbering == "1." {
+      chapter-title(it.body, label: [#it.supplement #counter(heading).display("1")])
+    } else if it.numbering == none {
+      chapter-title(it.body)
+    } else {
+      it
+    }
+  }
+
   // See https://stackoverflow.com/a/79734315/17729094
   show ref: it => {
     let el = it.element
