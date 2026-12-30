@@ -64,7 +64,11 @@
   program: none,
   examining-committee: (),
   additional-committee: (),
-) = [
+) = context [
+  #let single = par.leading
+  #let double = double-leading()
+  #set par(leading: double, spacing: double)
+
   The following individuals certify that they have read, and recommend to the
   Faculty of Graduate and Postdoctoral Studies for acceptance, the dissertation
   entitled:
@@ -74,26 +78,26 @@
   submitted by #text(author, weight: "bold") in partial fulfilment of the
   requirements for the degree of #degree in #program.
 
+  #set par(leading: single)
+  #let members(committee) = {
+    let entries = committee.map(member => [
+      #text(member.name, weight: "bold"), #member.title, #member.department,
+      #member.institution \
+      #member.role
+    ])
+    block(spaced-entries(entries.join(parbreak())))
+  }
+
   #v(1em)
   #text("Examining Committee:", weight: "bold")
 
-  #examining-committee.map(member => [
-    #text(member.name, weight: "bold"), #member.title, #member.department,
-    #member.institution \
-    #member.role
-    #v(0.1em)
-  ]).join()
+  #members(examining-committee)
 
   #if additional-committee.len() > 0 [
     #v(1em)
     #text("Additional Supervisory Committee Members:", weight: "bold")
 
-    #additional-committee.map(member => [
-      #text(member.name, weight: "bold"), #member.title, #member.department,
-      #member.institution \
-      #member.role
-      #v(0.1em)
-    ]).join()
+    #members(additional-committee)
   ]
 ]
 
