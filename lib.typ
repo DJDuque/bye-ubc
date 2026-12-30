@@ -235,6 +235,7 @@
   set heading(numbering: "1.")
   body
 
+  set heading(numbering: none)
   // The bibliography is not optional, but using the same pattern as the other
   // non-optional sections (default to random refs to make users aware) would
   // require me to add an empty `refs.bib` file to the template, which I don't
