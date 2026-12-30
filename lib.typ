@@ -48,6 +48,9 @@
   )
 ]
 
+// Typst adds the cap height to the leading. Use 2em between baselines.
+#let double-leading() = 2em - measure([H]).height
+
 #let committee-page(
   title: none,
   author: none,
@@ -173,11 +176,14 @@
 
   let prose(content) = context {
     let single = par.leading
+    let double = double-leading()
     set par(
-      spacing: single,
+      leading: double,
+      spacing: double,
       first-line-indent: (amount: 1.5em, all: true),
     )
-    show figure: set par(first-line-indent: 0pt)
+    show heading: set par(leading: single)
+    show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
     content
   }
 
