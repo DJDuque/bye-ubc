@@ -48,6 +48,15 @@
   )
 ]
 
+// Typst adds the cap height to the leading. Use 2em between baselines.
+#let double-leading() = 2em - measure([H]).height
+
+// Leave one blank line between single-spaced entries.
+#let spaced-entries(body) = context {
+  set par(spacing: 2 * par.leading + measure([H]).height)
+  body
+}
+
 #let committee-page(
   title: none,
   author: none,
@@ -55,7 +64,11 @@
   program: none,
   examining-committee: (),
   additional-committee: (),
-) = [
+) = context [
+  #let single = par.leading
+  #let double = double-leading()
+  #set par(leading: double, spacing: double)
+
   The following individuals certify that they have read, and recommend to the
   Faculty of Graduate and Postdoctoral Studies for acceptance, the dissertation
   entitled:
@@ -65,26 +78,26 @@
   submitted by #text(author, weight: "bold") in partial fulfilment of the
   requirements for the degree of #degree in #program.
 
+  #set par(leading: single)
+  #let members(committee) = {
+    let entries = committee.map(member => [
+      #text(member.name, weight: "bold"), #member.title, #member.department,
+      #member.institution \
+      #member.role
+    ])
+    block(spaced-entries(entries.join(parbreak())))
+  }
+
   #v(1em)
   #text("Examining Committee:", weight: "bold")
 
-  #examining-committee.map(member => [
-    #text(member.name, weight: "bold"), #member.title, #member.department,
-    #member.institution \
-    #member.role
-    #v(0.1em)
-  ]).join()
+  #members(examining-committee)
 
   #if additional-committee.len() > 0 [
     #v(1em)
     #text("Additional Supervisory Committee Members:", weight: "bold")
 
-    #additional-committee.map(member => [
-      #text(member.name, weight: "bold"), #member.title, #member.department,
-      #member.institution \
-      #member.role
-      #v(0.1em)
-    ]).join()
+    #members(additional-committee)
   ]
 ]
 
@@ -128,19 +141,46 @@
   body,
 ) = {
   set document(title: title, author: author)
-  set page(width: 8.5in, height: 11in, number-align: right)
+  set page(
+    width: 8.5in,
+    height: 11in,
+    margin: (left: 1.25in, rest: 1in),
+    number-align: right,
+  )
   set text(font: "Libertinus Serif", size: 12pt)
+
+  let chapter-title(body, label: none) = {
+    set par(justify: false, leading: 20pt)
+    let title = text(24.79pt, body)
+    if label != none {
+      title = stack(spacing: 40pt, text(20.66pt, label), title)
+    }
+    block(inset: (top: 78pt), below: 48pt, title)
+  }
+
   show heading.where(level: 1): set heading(supplement: [Chapter])
-  show heading.where(level: 1): it => { pagebreak(weak: true); it }
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    if it.numbering == "1." {
+      chapter-title(it.body, label: [#it.supplement #counter(heading).display("1")])
+    } else if it.numbering == none {
+      chapter-title(it.body)
+    } else {
+      it
+    }
+  }
+
+  let appendix-label(it) = {
+    let n = counter(heading).at(it.location()).at(1)
+    it.supplement + numbering(" A", n)
+  }
   // See https://stackoverflow.com/a/79734315/17729094
   show ref: it => {
     let el = it.element
     if el == none or el.func() != heading or el.level != 2 or el.supplement != [Appendix] {
       return it
     }
-    let lvl = counter(heading).at(el.location()).at(1)
-    let body = el.supplement + numbering(" A", lvl)
-    link(el.location(), body)
+    link(el.location(), appendix-label(el))
   }
 
   title-page(
@@ -154,7 +194,7 @@
     year: year,
   )
 
-  set page(margin: (left: 1.25in, rest:1in), numbering: "i")
+  set page(numbering: "i")
   set par(justify: true)
 
   committee-page(
@@ -166,14 +206,39 @@
     additional-committee: additional-committee,
   )
 
+  let prose(content) = context {
+    let single = par.leading
+    let double = double-leading()
+    set par(
+      leading: double,
+      spacing: double,
+      first-line-indent: 1.5em,
+    )
+    show heading: set par(leading: single)
+    show heading: set block(above: 2.5em, below: double.to-absolute())
+    show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
+    show figure: it => {
+      let caption = it.caption
+      if caption == none or caption.at("position", default: figure.caption.position) == top {
+        return it
+      }
+      // Add half a body line after a bottom caption.
+      let gap = double + 1em
+      set block(below: gap) if it.placement == none
+      set place(clearance: gap) if it.placement == top
+      it
+    }
+    content
+  }
+
   heading("Abstract")
-  abstract
+  prose(abstract)
 
   heading("Lay Summary")
-  lay-summary
+  prose(lay-summary)
 
   heading("Preface")
-  preface
+  prose(preface)
 
   show outline: set heading(outlined: true)
   // Relative length indentation is needed because of the "Supplement" used for
@@ -216,7 +281,7 @@
 
   if acknowledgments != none and acknowledgments != [] {
     heading("Acknowledgments")
-    acknowledgments
+    prose(acknowledgments)
   }
 
   if dedication != none and dedication != [] {
@@ -228,8 +293,9 @@
   context counter(page).update(1)
 
   set heading(numbering: "1.")
-  body
+  prose(body)
 
+  set heading(numbering: none)
   // The bibliography is not optional, but using the same pattern as the other
   // non-optional sections (default to random refs to make users aware) would
   // require me to add an empty `refs.bib` file to the template, which I don't
@@ -238,34 +304,25 @@
   if bibliography == none or bibliography == [] {
     heading("Bibliography")
   }
-  bibliography
+  spaced-entries(bibliography)
 
   if appendices != none and appendices != [] {
+    // Group the appendices in the outline without a second title on the page.
+    show heading.where(level: 1): _ => pagebreak(weak: true)
     heading("Appendices", numbering: none)
-    // Given that the appendices heading has no numbering, the following
-    // appendices will inherit the subsection counter from the previous section.
     counter(heading).update(0)
 
     set heading(
-      // Allow users to write each appendix as a level 1 heading, but then treat
-      // them magically as level 2 under the "Appendices" (level 1) heading.
       offset: 1,
-      // See https://stackoverflow.com/a/79734315/17729094
       numbering: (_, ..rest) => "Appendix " + numbering("A:", ..rest),
       supplement: [Appendix],
     )
-    // Each appendix should start on a new page, but the first one should not
-    // start with a pagebreak i.e. it should be right after the "Appendices"
-    // heading.
-    let s = state("after-first", false)
     show heading.where(level: 2): it => {
-      if s.get() {
-        pagebreak(weak: true)
-      }
-      it
-      s.update(true)
+      pagebreak(weak: true)
+      let label = if it.numbering != none { appendix-label(it) }
+      chapter-title(it.body, label: label)
     }
 
-    appendices
+    prose(appendices)
   }
 }

@@ -32,7 +32,7 @@
   program: "Physics",
   // Vancouver or Okanagan.
   campus: "Vancouver",
-  // The month and year in which your thesis is accepted.
+  // Use the month and year of final submission of your defended thesis.
   month: "October",
   year: "2026",
   // Include all committee members. For supervisory committee members who were
