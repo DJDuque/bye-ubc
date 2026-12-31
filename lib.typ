@@ -212,7 +212,7 @@
     set par(
       leading: double,
       spacing: double,
-      first-line-indent: (amount: 1.5em, all: true),
+      first-line-indent: 1.5em,
     )
     show heading: set par(leading: single)
     show heading: set block(above: 2.5em, below: double.to-absolute())
