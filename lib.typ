@@ -217,6 +217,17 @@
     show heading: set par(leading: single)
     show heading: set block(above: 2.5em, below: double.to-absolute())
     show figure: set par(leading: single, spacing: single, first-line-indent: 0pt)
+    show figure: it => {
+      let caption = it.caption
+      if caption == none or caption.at("position", default: figure.caption.position) == top {
+        return it
+      }
+      // Add half a body line after a bottom caption.
+      let gap = double + 1em
+      set block(below: gap) if it.placement == none
+      set place(clearance: gap) if it.placement == top
+      it
+    }
     content
   }
 
